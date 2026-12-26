@@ -13,8 +13,8 @@
 <link rel="preload" as="image" href="assets/hero.webp">
 <link rel="preload" as="font" type="font/woff2" href="assets/ElMessiri-Medium.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/Tajawal-Medium.woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="design.js?v=2"></script><script defer src="app.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="design.js?v=2"></script><script defer src="app.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -58,10 +58,15 @@
 <button class="outline showAll" data-i="شاهدي المجموعة كاملة|View all designs"></button>
 </section>
 <section id="prints">
-<div class="rise"><span class="minor">PRINT LIBRARY</span><h2 data-i="اختاري نقشتكِ|Find your print"></h2></div>
+<div class="fanStage">
+<div class="fanTitle"><span class="minor">PRINT LIBRARY</span><h2 data-i="اختاري نقشتكِ|Find your print"></h2></div>
 <div id="fan"><div id="deck"></div></div>
+<button class="ico fanHint" data-ic="down" data-a="افتحي مروحة النقشات|Open the print fan"></button>
+<div class="fanActions" inert>
 <div id="fanctrl" class="row" dir="ltr"><button class="circle" data-shift="-1" data-ic="left" data-a="السابق|Previous"></button><div id="fanlabel" aria-live="polite"></div><button class="circle" data-shift="1" data-ic="right" data-a="التالي|Next"></button></div>
 <div class="row fanCta"><button class="cta" id="usePrint" data-i="جرّبيها على السرير|Try it on the bed"></button><button class="under" id="pairPrint" data-i="قارني بنقشة تانية|Compare another print"></button></div>
+</div>
+</div>
 </section>
 <section id="studio" class="wrap">
 <span id="compare" aria-hidden="true"></span>

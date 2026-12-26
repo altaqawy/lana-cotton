@@ -66,13 +66,45 @@ nav a:hover:after,nav .here:after{transform:scaleX(1)}
 .fav svg{width:19px}.liked svg{fill:#8b3d46;color:#8b3d46}
 .caption{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:1.08rem}.caption svg{width:18px}
 .meta,.sub,.underArt{font-size:.87rem;color:#686859}.meta{margin-top:4px}.showAll{display:flex;margin:48px auto 0}
-#prints{text-align:center;background:#ece9e0;padding:85px 0;overflow:hidden}
-#fan{display:grid;place-items:center;touch-action:pan-y;cursor:grab;height:clamp(315px,32vw,580px);position:relative;user-select:none}
-#fan:active{cursor:grabbing}#deck{position:relative;width:100%;height:100%;direction:ltr}
-.fabricCard{width:clamp(150px,14vw,268px);aspect-ratio:.78;position:absolute;top:45%;left:50%;background:#f9f6ee;box-shadow:0 12px 27px -8px #37291840,0 0 0 1px #6f604326;border:7px solid #fbf7ee;border-radius:6px;overflow:hidden;transform-origin:50% 85%;transition:transform .7s var(--ease),opacity .5s;transform:translate(-50%,-50%)}
-.fabricCard canvas{height:100%;pointer-events:none}.fabricCard:hover{translate:0 -9px}.fabricCard .stitch{border:1px dashed #725e474d;position:absolute;inset:7px}
-#fan.ready .fabricCard{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(var(--s))}
-#fan.moving .fabricCard{transition:none}#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Georgia,serif}.fanCta{margin-top:30px;gap:25px}
+/* The page scrolls normally while this single stage stays below the header. */
+#prints{--stage:max(248px,calc(100svh - 72px));--track:240svh;position:relative;height:calc(var(--stage) + var(--track));text-align:center;background:#ece9e0}
+.fanStage{height:var(--stage);position:sticky;top:72px;overflow:hidden;isolation:isolate}
+.fanTitle,.fanActions,.fanHint{position:absolute;inset-inline:0;z-index:2;margin:auto}
+.fanTitle{top:15%;transform:translateY(-50%);opacity:0;pointer-events:none}
+#prints .fanTitle h2{font-size:min(4.8vw,calc(var(--stage)*.092));line-height:1.28}
+.fanTitle .minor{margin-bottom:clamp(6px,1.3svh,14px)}
+#fan,#deck{position:absolute;inset:0;direction:ltr}
+#fan{z-index:1;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#deck{cursor:grab}
+#fan.moving #deck,#fan.moving .fabricCard{cursor:grabbing}
+.fabricCard{width:min(16vw,calc(var(--stage)*.198));aspect-ratio:.78;position:absolute;top:50%;left:50%;padding:0;background:#f9f6ee;box-shadow:0 12px 27px -8px #37291840,0 0 0 1px #6f604326;border:clamp(4px,.65svh,7px) solid #fbf7ee;border-radius:6px;overflow:hidden;transform:translate(-50%,-50%);opacity:0;transition:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.fabricCard canvas{height:100%;pointer-events:none}.fabricCard .stitch{border:1px dashed #725e474d;position:absolute;inset:5%;pointer-events:none}
+.fanHint{top:72%;color:var(--moss)}
+.fanHint svg{width:28px;height:34px;animation:dip 2s ease-in-out infinite}
+.fanActions{top:74%;opacity:0;pointer-events:none}
+.fanActions:not([inert]) button{pointer-events:auto}
+#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Georgia,serif}.fanCta{margin-top:clamp(12px,2.3svh,26px);gap:25px}
+@media(max-aspect-ratio:1/1){
+ #prints{--track:185svh}
+ #prints .fanTitle h2{font-size:min(8.6vw,calc(var(--stage)*.078),4.4rem)}
+ .fabricCard{width:min(25vw,calc(var(--stage)*.2))}
+ .fanTitle{top:17%}.fanActions{top:71%}
+}
+@media(max-height:620px){
+ .fanTitle{top:13%}
+ .fanActions{top:70%}.fanActions .cta{padding-block:8px;min-height:42px}
+ .fanTitle .minor{font-size:10px;margin-bottom:3px}
+ #fanlabel{font-size:1.45rem}#fanctrl button{width:37px;height:37px}
+}
+@media(max-height:525px){
+ .fanTitle{top:10%}.fanTitle .minor{display:none}.fanActions{top:68%}
+ #fanctrl{gap:6px}#fanctrl .circle{width:31px;height:31px}
+ #prints #fanlabel{min-width:132px;font-size:1.1rem}
+ .fanCta{margin-top:5px;gap:16px}
+ #prints .fanCta button{font-size:.84rem;min-height:34px;line-height:1.4;padding-block:6px}
+ .fabricCard{border-width:3px}
+}
+@media(prefers-reduced-motion:reduce){#prints{--track:0px}.fanStage{position:relative;top:0}}
 #modes{background:#eceae3;padding:5px;border-radius:40px;gap:1px}#modes button{padding:9px 20px;border-radius:30px;font-size:.94rem}
 #modes .current,.chosen{background:#fff;box-shadow:0 1px 5px #483d241a}
 .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);align-items:start;gap:4vw}
@@ -153,7 +185,7 @@ html[lang=ar] h2{font-size:clamp(2rem,8.7vw,2.6rem)}
 .slideCtrl{gap:5px}.minor{font-size:.74rem;margin-bottom:10px}.welcome p{max-width:295px;line-height:1.75}.welcome{top:max(13%,90px)}
 .filters{gap:16px;flex-wrap:wrap;padding-block:0}.filters button{font-size:.9rem}
 .caption{font-size:.96rem;gap:2px}.caption svg{width:15px}.meta{font-size:.82rem}.fav{top:6px;inset-inline-end:7px;width:32px;min-width:32px;height:32px}
-#fan{height:270px}.fabricCard{width:135px}.showAll{margin-top:32px}.wrap,#prints{padding-block:58px}#fanlabel{font-size:1.6rem;min-width:165px}
+.showAll{margin-top:32px}.wrap{padding-block:58px}#fanlabel{font-size:1.6rem;min-width:165px}
 .fanCta{gap:17px;flex-wrap:wrap}.cta,.outline{font-size:.92rem;padding:11px 21px;min-height:48px}
 #modes{width:100%;justify-content:space-between}#modes button{font-size:.84rem;padding:8px 6px;flex:1;white-space:nowrap}
 #samples button{width:38px;height:38px}.specTitle{margin-bottom:8px}.sw{width:36px;height:36px}.choice{font-size:.87rem;padding:8px 11px}
