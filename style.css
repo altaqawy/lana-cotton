@@ -157,3 +157,9 @@ dialog::backdrop{background:#18171069;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:no-preference){.animate .rise{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .9s var(--ease)}.animate .rise.visible{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+#switch{direction:ltr}#switch button{direction:rtl}html[lang=en] #switch button{direction:ltr}
+.detail.photo2{height:auto;aspect-ratio:4/5;max-height:55vh;margin:auto}.photo2 img{object-position:50% 54%}
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:17/10) and (min-width:800px){.backdrops img{object-position:58% 50%}.welcome{margin-right:2.85vw;width:36vw}}
+@media(min-width:861px){.scene.pair{aspect-ratio:2 / 1}.pair .view canvas{object-fit:cover}}
+@media(max-width:400px){#switch button{font-size:.81rem;padding:8px}}

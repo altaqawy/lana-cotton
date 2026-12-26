@@ -34,6 +34,7 @@ const ART = (() => {
         ctx.translate(512,0);ctx.rotate(Math.PI/2);
       }
     }
+    if(p.tint){ctx.filter='none';ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='screen';ctx.fillStyle='#e3434a5a';ctx.fillRect(0,0,512,512)}
     tiles.set(p.id,c);return c;
   }
   // Map the textile to each piece. Compress the print at the head of the bed and vary
@@ -60,15 +61,18 @@ const ART = (() => {
     if(textiles.size>3)textiles.delete(textiles.keys().next().value);
     textiles.set(p.id,surface);return surface;
   }
+  const cloth=newCanvas(1536,1024), layer=cloth.getContext('2d');
   async function show(canvas,p,config,solid){
     const stamp=canvas.dataset.job=String((Number(canvas.dataset.job)||0)+1);
     await ready;if(stamp!==canvas.dataset.job)return;
-    let ctx=canvas.getContext('2d'), pattern=ctx.createPattern(fabric(p),'no-repeat');
-    ctx.globalCompositeOperation='source-over'; ctx.drawImage(room,0,0,1536,1024);
-    ctx.globalCompositeOperation='multiply';
+    const ctx=canvas.getContext('2d'), pattern=layer.createPattern(fabric(p),'no-repeat');
+    // Apply the room's highlights and shadows once, after the fabric layers are composited.
+    layer.clearRect(0,0,1536,1024);
     for(const [shape,print] of [[back,config.full],[front,config.pillow],[trim,config.full],[duvet,true]]){
-      ctx.fillStyle=print?pattern:solid;ctx.fill(shape);
+      layer.fillStyle=print?pattern:solid;layer.fill(shape);
     }
+    ctx.drawImage(room,0,0,1536,1024);
+    ctx.globalCompositeOperation='multiply';ctx.drawImage(cloth,0,0);
     ctx.globalCompositeOperation='source-over';
   }
   return {show,ready,tile};
