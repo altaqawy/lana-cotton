@@ -1,12 +1,18 @@
 @font-face{font-family:Lana;src:url("assets/NotoSansArabic-Regular.woff") format('woff');font-display:swap}
 @font-face{font-family:Lana;src:url("assets/NotoSansArabic-Bold.woff") format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Display;src:url("assets/NotoNaskhArabic-Regular.woff") format('woff');font-display:swap}
+@font-face{font-family:"El Messiri";src:url("assets/ElMessiri-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Tajawal;src:url("assets/Tajawal-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 :root{--paper:#faf9f5;--ink:#232b21;--moss:#293e32;--line:#d8d7cf;--g:5.5vw;--ease:cubic-bezier(.2,.7,.2,1);--nav:90px;scroll-behavior:smooth;scroll-padding-top:70px}
 *{box-sizing:border-box}body,p,h1,h2,h3{margin:0}body{color:var(--ink);background:var(--paper);font:1rem/1.7 Arial,Lana,sans-serif;-webkit-font-smoothing:antialiased}
 body:has(dialog[open]){overflow:hidden}a,button{color:inherit;text-decoration:none;cursor:pointer;transition:color .25s,background .25s,border-color .25s,opacity .25s,transform .35s var(--ease);touch-action:manipulation}
 button,input,textarea,select{font:inherit;color:inherit}button{padding:0;background:none;border:none}button:disabled{cursor:default;opacity:.45}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ac8358;outline-offset:5px}svg{width:22px;height:22px;display:block;flex-shrink:0}img,canvas{display:block;width:100%;object-fit:cover}
-h1,h2{font:normal clamp(2.6rem,4.8vw,6.5rem)/1.35 Display,serif}h3{font-size:1.27rem;font-weight:400;line-height:1.6}html[lang=en] :is(h1,h2){font-family:Georgia,serif;line-height:1.12;letter-spacing:-.044em}
+h1,h2{font:normal clamp(2.6rem,4.8vw,6.5rem)/1.35 Georgia,serif}h3{font-size:1.27rem;font-weight:400;line-height:1.6}html[lang=en] :is(h1,h2){line-height:1.12;letter-spacing:-.044em}
+html[lang=ar] body{font-family:Tajawal,Lana,sans-serif;font-weight:500}
+html[lang=ar] :is(h1,h2,h3,#fanlabel){font-family:"El Messiri",Tajawal,Lana,sans-serif;font-weight:500;line-height:1.5}
+html[lang=ar] .welcome h1{font-size:clamp(2.75rem,5.5vw,6.9rem);line-height:1.52}
+html[lang=ar] .welcome p{max-width:19em;line-height:1.75;margin-top:3px}
+html[lang=ar] :is(#lang,.credits){font-family:Arial,sans-serif;font-weight:400}
 .row,.head,.specTitle,.underArt,.bar,.tools,.herofoot,.paging,.filters{display:flex;align-items:center;gap:14px}
 .head,.specTitle,.underArt,.bar,.herofoot{justify-content:space-between}
 .ico,.circle,.scroll,.sign{display:grid;place-items:center;position:relative}
@@ -66,7 +72,7 @@ nav a:hover:after,nav .here:after{transform:scaleX(1)}
 .fabricCard{width:clamp(150px,14vw,268px);aspect-ratio:.78;position:absolute;top:45%;left:50%;background:#f9f6ee;box-shadow:0 12px 27px -8px #37291840,0 0 0 1px #6f604326;border:7px solid #fbf7ee;border-radius:6px;overflow:hidden;transform-origin:50% 85%;transition:transform .7s var(--ease),opacity .5s;transform:translate(-50%,-50%)}
 .fabricCard canvas{height:100%;pointer-events:none}.fabricCard:hover{translate:0 -9px}.fabricCard .stitch{border:1px dashed #725e474d;position:absolute;inset:7px}
 #fan.ready .fabricCard{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(var(--s))}
-#fan.moving .fabricCard{transition:none}#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Display,Georgia,serif}.fanCta{margin-top:30px;gap:25px}
+#fan.moving .fabricCard{transition:none}#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Georgia,serif}.fanCta{margin-top:30px;gap:25px}
 #modes{background:#eceae3;padding:5px;border-radius:40px;gap:1px}#modes button{padding:9px 20px;border-radius:30px;font-size:.94rem}
 #modes .current,.chosen{background:#fff;box-shadow:0 1px 5px #483d241a}
 .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);align-items:start;gap:4vw}
@@ -119,6 +125,8 @@ dialog::backdrop{background:#18171069;backdrop-filter:blur(4px)}
 .grid{grid-template-columns:repeat(3,1fr)}#about>div+div{padding:5vw}
 }
 @media(max-aspect-ratio:6/5),(max-width:770px){
+html[lang=ar] .welcome h1{font-size:clamp(2.5rem,10.6vw,4.6rem)}
+html[lang=ar] .welcome p{max-width:min(19em,100%)}
 #home{min-height:635px}.welcome{align-self:flex-start;margin:0 auto;width:89%;position:relative;top:max(13%,92px)}
 .welcome p{font-size:1rem;margin:7px 0 18px;line-height:1.7}.welcome h1{font-size:clamp(3.25rem,9vw,5rem)}.welcome .cta{min-height:48px;padding:10px 27px;font-size:.94rem}
 .sign{display:none}.backdrops{background:#7e5e41}
@@ -136,6 +144,7 @@ dialog::backdrop{background:#18171069;backdrop-filter:blur(4px)}
 #about>div+div{padding:60px var(--g)}.grid{grid-template-columns:repeat(2,1fr);gap:30px 12px}.head{margin-bottom:28px;gap:14px}
 }
 @media(max-width:650px){
+html[lang=ar] h2{font-size:clamp(2rem,8.7vw,2.6rem)}
 :root{--g:5vw;--nav:74px}.tools{gap:0}.tools .ico{min-width:34px}.tools svg{width:20px}
 #menu{margin-left:-6px}.brand span{font-size:2.45rem}.brand small{font-size:.48rem;margin-top:7px}
 .vline{margin-inline:7px 12px}#lang{font-size:.86rem}
@@ -154,6 +163,7 @@ dialog::backdrop{background:#18171069;backdrop-filter:blur(4px)}
 }
 @media(max-height:620px){.art{position:relative;top:auto}.scene{max-height:none}}
 @media(max-width:365px){.thumbnails button{width:45px}.paging i{width:20px}.fanCta{gap:12px}.sizes label{display:block;text-align:center}.sizes input{display:block;margin:auto}.welcome p{font-size:.93rem}.filters{gap:10px}}
+@media(max-width:410px){.herofoot{gap:9px}.thumbnails button{width:clamp(39px,calc(20vw - 26px),54px)}.paging i{width:clamp(16px,calc(30vw - 83px),36px)}}
 @media(prefers-reduced-motion:no-preference){.animate .rise{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .9s var(--ease)}.animate .rise.visible{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
