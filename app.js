@@ -33,7 +33,7 @@ const products=[
  {id:25,name:'كاروهات الكراميل|Caramel check',color:6,check:true,photo:'1493785999605568',paper:'#b0987c',ink:'#faf1e5'},
  {id:26,name:'كاروهات فحمي|Charcoal check',color:6,check:true,photo:'1493785876272247',paper:'#717581',ink:'#fffdf5'}
 ];
-const photos=[6,2,8,10,15,17,18,21,22,24,9,12,25,26];
+const photos=products.map(p=>p.id);
 const hues=[['#284839','أخضر غامق|Forest'],['#97566b','توتي|Berry'],['#63738d','أزرق رمادي|Slate'],['#805849','بني|Mocha'],['#94a792','مريمية|Sage'],['#d7bda0','بيج|Sand'],['#fff9ed','عاجي|Ivory'],['#8a6e93','بنفسجي|Violet']];
 const types=['ملاية|Sheet','كفر لحاف|Duvet cover','ملاية ودفاية|Sheet and blanket','لحاف فايبر|Fibre duvet'];
 const categories=['الكل|All','ورود ونباتات|Botanicals','خطوط|Stripes','كاروهات|Checks'];
@@ -46,6 +46,7 @@ function restore(x){
  let p=byId(x?.id);if(!p)return null;
  return {...defaults(p),full:x.full===true,pillow:x.pillow!==false,color:Number.isInteger(x.color)&&hues[x.color]?x.color:p.color,type:Number.isInteger(x.type)&&types[x.type]?x.type:1,w:digs(x.w),h:digs(x.h),d:digs(x.d)};
 }
+let editing=-1;
 let bag=pull('bag',[]).map(restore).filter(Boolean), fav=pull('fav',[]).filter(id=>byId(id));
 let focus=0,mode='single',slide=0,pos=0,group=0,expanded=false,drag=null;
 let designs=[defaults(products[0]),defaults(products[1])];
@@ -153,7 +154,7 @@ function applyPrint(p){
  const v=active();v.id=p.id;v.color=p.color;
 }
 function tryPrint(p,compare){
- shut();if(compare)focus=0;applyPrint(p);pos=idx(p.id);fan(0);
+ shut();editing=-1;if(compare)focus=0;applyPrint(p);pos=idx(p.id);fan(0);
  if(compare&&designs[1].id===p.id)designs[1]=defaults(products[wrap(pos+1)]);
  setMode(compare?'split':'single');travel('#studio')
 }
@@ -183,7 +184,7 @@ function refresh(){
  '<p>'+tr('تنسيق الطقم|Pattern placement')+'</p>'+toggle('full',['منقوش مع سادة|Print + plain','كله منقوش|All print'])+
  (v.full?'':'<p>'+tr('اللون السادة|Solid colour')+' · '+tr(hues[v.color][1])+'</p><div class="options">'+hues.map(([hex,name],i)=>'<button class="sw '+(v.color===i?'sel':'')+'" title="'+tr(name)+'" aria-label="'+tr(name)+'" aria-pressed="'+(v.color===i)+'" data-key="color" data-value="'+i+'" style="background:'+hex+'"></button>').join('')+'</div><p>'+tr('وجه المخدات|Front pillowcases')+'</p>'+toggle('pillow',['سادة|Solid','منقوش|Printed']));
  for(const s of ['w','h','d'])$('#'+s).value=v[s];
- $('#add').textContent=tr('أضيفي إلى الطلب|Add to bag')+(mode!=='single'?' · '+(focus?'B':'A'):'');
+ $('#add').textContent=tr(editing===-1?'أضيفي إلى الطلب|Add to bag':'احفظي التعديل|Save changes')+(mode!=='single'?' · '+(focus?'B':'A'):'');
 }
 for(const s of ['w','h','d'])$('#'+s).oninput=e=>{e.target.value=digs(e.target.value);active()[s]=e.target.value};
 function spec(d,lang=en){
@@ -214,7 +215,7 @@ $('#share').onclick=async()=>{
 $('#original').onclick=()=>details(selected());
 $('#add').onclick=()=>{
  for(const s of ['w','h','d'])if(active()[s]&&Number(active()[s])<1){$('#'+s).focus();tell('اكتبي مقاسًا أكبر من صفر|Please enter a positive measurement');return}
- bag.push({...active()});save('bag',bag);toolCounts();review();
+ if(editing>=0&&editing<bag.length)bag[editing]={...active()};else bag.push({...active()});editing=-1;save('bag',bag);toolCounts();refresh();review();
 };
 $('#bag').onclick=review;
 function review(){
@@ -257,8 +258,7 @@ document.addEventListener('click',e=>{
  refresh()
  }
  if(q.remove!==undefined||q.edit!==undefined){
- const [v]=bag.splice(Number(q.remove??q.edit),1);save('bag',bag);toolCounts();
- if(q.edit!==undefined){designs[focus]=v;shut();setMode('single');travel('#studio')}else review();
+ if(q.edit!==undefined){editing=+q.edit;designs[focus]={...bag[editing]};shut();setMode('single');travel('#studio')}else{bag.splice(+q.remove,1);editing=-1;save('bag',bag);toolCounts();refresh();review()}
  }
 });
 drawer.onclose=()=>{panel.dataset.likes='';panel.replaceChildren()};
