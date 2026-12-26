@@ -166,7 +166,16 @@ function setMode(m){
 }
 $('#slider').oninput=()=>$('.scene').style.setProperty('--cut',$('#slider').value+'%');
 function paint(i){
- const d=designs[i],p=byId(d.id),c=i?$('#viewB canvas'):$('#viewA canvas');c.setAttribute('aria-label',tr(p.name)+' · '+tr(hues[d.color][1]));return ART.show(c,p,d,hues[d.color][0]);
+ const d=designs[i],p=byId(d.id),c=i?$('#viewB canvas'):$('#viewA canvas');c.setAttribute('aria-label',tr(p.name)+' · '+tr(hues[d.color][1]));const key=[d.id,d.color,d.pillow,d.full].join(':');
+ if(c.dataset.rendered===key)return;
+ const parent=c.parentElement;
+ parent.querySelector('.before-change')?.remove();
+ if(c.dataset.rendered&&!reduce.matches&&c.getBoundingClientRect().width){
+   const old=document.createElement('canvas');old.width=c.width;old.height=c.height;old.className='before-change';old.setAttribute('aria-hidden','true');
+   old.getContext('2d').drawImage(c,0,0);parent.append(old);
+   old.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>old.remove();
+ }
+ c.dataset.rendered=key;return ART.show(c,p,d,hues[d.color][0]);
 }
 const choices=(key,list)=>'<div class="options">'+list.map((s,i)=>'<button class="choice '+(active()[key]===i?'chosen':'')+'" data-key="'+key+'" data-value="'+i+'" aria-pressed="'+(active()[key]===i)+'">'+tr(s)+'</button>').join('')+'</div>';
 function refresh(){
@@ -275,4 +284,11 @@ $('#lang').onclick=()=>{en=!en;save('en',en);locale()};
 readLink();locale();
 const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveal.unobserve(e.target)}}));
 document.body.classList.add('animate');all('.rise').forEach(el=>reveal.observe(el));
-if(['#studio','#compare'].includes(location.hash))requestAnimationFrame(()=>$('#studio').scrollIntoView({behavior:'instant'}));
+function openAnchor(){
+ if(!['#studio','#compare'].includes(location.hash))return;
+ if(location.hash==='#compare'&&mode==='single')setMode('split');
+ requestAnimationFrame(()=>$('#studio').scrollIntoView({behavior:'instant',block:'start'}))
+}
+window.addEventListener('hashchange',openAnchor);
+window.addEventListener('pageshow',e=>{ if(!e.persisted)openAnchor() });
+openAnchor();
