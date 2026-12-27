@@ -66,45 +66,68 @@ nav a:hover:after,nav .here:after{transform:scaleX(1)}
 .fav svg{width:19px}.liked svg{fill:#8b3d46;color:#8b3d46}
 .caption{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:1.08rem}.caption svg{width:18px}
 .meta,.sub,.underArt{font-size:.87rem;color:#686859}.meta{margin-top:4px}.showAll{display:flex;margin:48px auto 0}
-/* The page scrolls normally while this single stage stays below the header. */
-#prints{--stage:max(248px,calc(100svh - 72px));--track:240svh;position:relative;height:calc(var(--stage) + var(--track));text-align:center;background:#ece9e0}
-.fanStage{height:var(--stage);position:sticky;top:72px;overflow:hidden;isolation:isolate}
-.fanTitle,.fanActions,.fanHint{position:absolute;inset-inline:0;z-index:2;margin:auto}
-.fanTitle{top:15%;transform:translateY(-50%);opacity:0;pointer-events:none}
-#prints .fanTitle h2{font-size:min(4.8vw,calc(var(--stage)*.092));line-height:1.28}
-.fanTitle .minor{margin-bottom:clamp(6px,1.3svh,14px)}
+/* An open, full-bleed print arc. Keep the caption and controls in the
+   clear areas above and below its central tangent. */
+#prints{
+ --print-width:max(16.74vw,min(258px,58vw,29svh));
+ --print-height:calc(var(--print-width)*1.6125);
+ --axis:calc(50% - 32px);
+ background:var(--paper);text-align:center
+}
+.fanStage{height:max(calc(100svh - 72px),calc(var(--print-height) + 300px));position:relative;isolation:isolate;overflow:hidden}
+.fanTitle,.fanActions{position:absolute;inset-inline:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
+.fanTitle{top:0;bottom:calc(100% - var(--axis) + var(--print-height)*.5)}
+#prints .fanTitle h2{font-size:clamp(2.4rem,min(4.6vw,6.5svh),5.6rem);line-height:1.3}
+.fanTitle .minor{margin-bottom:clamp(4px,.8svh,12px)}
 #fan,#deck{position:absolute;inset:0;direction:ltr}
 #fan{z-index:1;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 #deck{cursor:grab}
 #fan.moving #deck,#fan.moving .fabricCard{cursor:grabbing}
-.fabricCard{width:min(16vw,calc(var(--stage)*.198));aspect-ratio:.78;position:absolute;top:50%;left:50%;padding:0;background:#f9f6ee;box-shadow:0 12px 27px -8px #37291840,0 0 0 1px #6f604326;border:clamp(4px,.65svh,7px) solid #fbf7ee;border-radius:6px;overflow:hidden;transform:translate(-50%,-50%);opacity:0;transition:none;cursor:grab;-webkit-tap-highlight-color:transparent}
-.fabricCard canvas{height:100%;pointer-events:none}.fabricCard .stitch{border:1px dashed #725e474d;position:absolute;inset:5%;pointer-events:none}
-.fanHint{top:72%;color:var(--moss)}
-.fanHint svg{width:28px;height:34px;animation:dip 2s ease-in-out infinite}
-.fanActions{top:74%;opacity:0;pointer-events:none}
-.fanActions:not([inert]) button{pointer-events:auto}
-#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Georgia,serif}.fanCta{margin-top:clamp(12px,2.3svh,26px);gap:25px}
-@media(max-aspect-ratio:1/1){
- #prints{--track:185svh}
- #prints .fanTitle h2{font-size:min(8.6vw,calc(var(--stage)*.078),4.4rem)}
- .fabricCard{width:min(25vw,calc(var(--stage)*.2))}
- .fanTitle{top:17%}.fanActions{top:71%}
+.fabricCard{
+ width:var(--print-width);height:var(--print-height);position:absolute;top:var(--axis);left:50%;
+ padding:0;overflow:hidden;visibility:hidden;border-radius:clamp(7px,.54vw,16px);
+ box-shadow:0 3px 7px #30251b1a,0 19px 38px -13px #30251b5e;background:#eeeae1;
+ transition:none;cursor:grab;-webkit-tap-highlight-color:transparent;
+ transform-origin:center;backface-visibility:hidden
 }
-@media(max-height:620px){
- .fanTitle{top:13%}
- .fanActions{top:70%}.fanActions .cta{padding-block:8px;min-height:42px}
- .fanTitle .minor{font-size:10px;margin-bottom:3px}
- #fanlabel{font-size:1.45rem}#fanctrl button{width:37px;height:37px}
+.fabricCard>*{pointer-events:none}
+.fabricCard canvas,.printPattern{height:100%;display:block}
+.printPattern{background-image:url('assets/atlas.webp');background-size:329% 204%;background-repeat:no-repeat}
+.fabricCard.tinted:after{content:"";position:absolute;inset:0;background:#e3434a5a;mix-blend-mode:screen;pointer-events:none}
+.printCaption{position:absolute;z-index:1;inset:55% 0 0;display:flex;flex-direction:column;justify-content:end;
+ background:linear-gradient(0deg,#151511cf 0%,#15151185 34%,transparent 98%);
+ color:#fff;text-align:start;padding-inline:13% 8%;padding-bottom:10%;text-shadow:0 1px 6px #16110c66}
+.printCaption strong{font:500 clamp(1.05rem,calc(var(--print-width)*.065),2rem)/1.5 'El Messiri',Tajawal,sans-serif}
+.printCaption small{font-size:clamp(.78rem,calc(var(--print-width)*.042),1.2rem);line-height:1.45;opacity:.94}
+[lang=en] .printCaption strong{font-family:Georgia,serif}
+.fanActions{top:calc(var(--axis) + var(--print-height)*.5);bottom:0}
+.fanActions button{pointer-events:auto}
+#fanctrl,.fanCta{justify-content:center}#fanlabel{min-width:200px;font:1.9rem Georgia,serif}
+.fanCta{margin-top:clamp(12px,1.65svh,26px);gap:25px}
+@media(max-width:650px){
+ #prints{--axis:calc(50% - 26px)}
+ .fanStage{height:max(calc(100svh - 72px),calc(var(--print-height) + 256px))}
+ #fanctrl .circle{width:40px;height:40px}
 }
-@media(max-height:525px){
- .fanTitle{top:10%}.fanTitle .minor{display:none}.fanActions{top:68%}
- #fanctrl{gap:6px}#fanctrl .circle{width:31px;height:31px}
- #prints #fanlabel{min-width:132px;font-size:1.1rem}
- .fanCta{margin-top:5px;gap:16px}
- #prints .fanCta button{font-size:.84rem;min-height:34px;line-height:1.4;padding-block:6px}
- .fabricCard{border-width:3px}
+@media(max-height:610px){
+ #prints{--axis:calc(50% - 30px);--print-width:max(150px,min(58vw,33svh))}
+ .fanStage{height:max(calc(100svh - 72px),calc(var(--print-height) + 184px))}
+ .fanTitle .minor{display:none}
+ #prints .fanTitle h2{font-size:1.9rem}
+ #fanctrl .circle{width:34px;height:34px}
+ #prints #fanlabel{font-size:1.25rem;min-width:144px}
+ .fanCta{margin-top:8px;gap:16px}
+ #prints .fanCta button{font-size:.9rem;min-height:38px;padding-block:6px}
+ .printCaption strong{font-size:1rem}.printCaption small{font-size:.75rem}
 }
-@media(prefers-reduced-motion:reduce){#prints{--track:0px}.fanStage{position:relative;top:0}}
+@media(max-height:460px) and (orientation:landscape){
+ #prints{--axis:calc(50% - 26px);--print-width:clamp(110px,min(18vw,29svh),140px)}
+ .fanStage{height:max(calc(100svh - 72px),calc(var(--print-height) + 138px))}
+ #prints .fanTitle h2{font-size:1.4rem}
+ .printCaption strong{font-size:.86rem}.printCaption small{display:none}
+ .fanCta{margin-top:4px}
+ #prints .fanCta button{font-size:.82rem;min-height:32px;padding-block:4px}
+}
 #modes{background:#eceae3;padding:5px;border-radius:40px;gap:1px}#modes button{padding:9px 20px;border-radius:30px;font-size:.94rem}
 #modes .current,.chosen{background:#fff;box-shadow:0 1px 5px #483d241a}
 .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);align-items:start;gap:4vw}

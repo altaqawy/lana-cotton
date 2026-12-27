@@ -125,60 +125,70 @@ function swatch(p){
 }
 const wrap=n=>(n%products.length+products.length)%products.length;
 const printFan=(()=>{
- const track=$('#prints'), stage=$('.fanStage'), title=$('.fanTitle'), hint=$('.fanHint');
- const area=$('#fan'), deck=$('#deck'), controls=$('.fanActions'), name=$('#fanlabel');
+ const stage=$('.fanStage'),area=$('#fan'),deck=$('#deck'),controls=$('.fanActions'),name=$('#fanlabel');
  const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
- const ease=v=>{const t=limit(v,0,1);return t*t*(3-2*t)};
  const distance=(i,center)=>wrap(i-center+products.length/2)-products.length/2;
- let cards=[],width=0,height=0,run=0,pin=0,progress=0,visible=false,atRest=false;
- let cursor=0,goal=0,origin=0,drag=null,hover=-1,spread=0,drift=true,underPointer=false;
+ // Keep a constant tangent spacing. An arc step is just over one card width.
+ const angleStep=.203;
+ let cards=[],pitch=1,radius=1,range=4,visible=false;
+ let cursor=0,goal=0,origin=0,drag=null,hover=-1,drift=true,underPointer=false;
  let frame=0,lastTime=0,idleAfter=0,wheelEnd=0,coast=0;
  function wake(){if(!frame)frame=requestAnimationFrame(draw)}
- function readScroll(){
-  const top=track.getBoundingClientRect().top,wasVisible=visible;
-  visible=top<innerHeight&&top+run+height>0;
-  atRest=top<=pin-run*.7&&top+run>=pin-height*.3;
-  progress=run>0?limit((pin-top)/run,0,1):1;
-  if(visible||wasVisible)wake();
- }
  function measure(){
-  width=cards[0].el.offsetWidth;height=stage.offsetHeight;
-  run=track.offsetHeight-height;
-  pin=parseFloat(getComputedStyle(stage).top)||0;
-  readScroll();wake()
+  const width=cards[0].el.offsetWidth;
+  radius=width*5.12;pitch=radius*angleStep;
+  range=Math.min(7.3,Math.asin(Math.min(.99,(area.clientWidth/2+width)/radius))/angleStep+.45);
+  wake()
  }
  function choose(n){
   pos=wrap(n);
+  name.setAttribute('aria-live',drift||drag?.moved||wheelEnd?'off':'polite');
   if(name.textContent!==tr(products[pos].name))name.textContent=tr(products[pos].name);
   cards.forEach(({el},i)=>{
    el.setAttribute('aria-pressed',String(i===pos));el.tabIndex=i===pos?0:-1
   })
  }
  function reset(){
-  cursor=goal=origin=pos;spread=coast=0;drag=null;hover=-1;wheelEnd=0;
+  cursor=goal=origin=pos;coast=0;drag=null;hover=-1;wheelEnd=0;
   area.classList.remove('moving');
-  cards.forEach(c=>{c.follow=cursor;c.lift=0});choose(pos);wake()
+  cards.forEach(c=>{c.follow=cursor});choose(pos);wake()
+ }
+ function pattern(p){
+  // Use the large floral source directly, keeping the smaller studio thumbnails separate.
+  if(p.tile!==undefined){
+   const tile=document.createElement('span');
+   tile.className='printPattern';
+   tile.style.backgroundPosition=(p.tile%2?'86%':'14%')+' '+(p.tile>1?'99%':'1%');
+   if(p.tint)tile.style.filter='hue-rotate('+p.tint+'deg)';
+   return tile
+  }
+  const canvas=document.createElement('canvas');
+  canvas.width=318;canvas.height=512;
+  canvas.getContext('2d').drawImage(ART.tile(p),-12,0);
+  return canvas
  }
  function setup(){
   cards=products.map((p,i)=>{
    const el=document.createElement('button');el.className='fabricCard';el.dataset.index=i;
-   el.setAttribute('aria-label',tr(p.name));el.innerHTML='<span class="stitch"></span>';el.append(swatch(p));
-   return {el,follow:pos,lift:0,tilt:Math.sin(i*37+1)*.095,x:Math.cos(i*13.7)*.035,y:Math.sin(i*5.67)*.031}
+   if(p.tint)el.classList.add('tinted');
+   el.setAttribute('aria-label',tr(p.name));
+   const caption=document.createElement('span');caption.className='printCaption';caption.dir=en?'ltr':'rtl';
+   const heading=document.createElement('strong'),sub=document.createElement('small');
+   heading.textContent=tr(p.name);sub.textContent=tr(categories[cat(p)])+' · '+tr('حسب الطلب|Made to order');
+   caption.append(heading,sub);el.append(pattern(p),caption);
+   return {el,follow:pos}
   });
   deck.replaceChildren(...cards.map(c=>c.el));reset();measure()
  }
  function draw(now){
   frame=0;
   const dt=lastTime?limit((now-lastTime)/1000,.001,.05):1/60;
-  const still=reduce.matches,open=progress>.66;
   let moving=false;
   const follow=(a,b,seconds)=>{
-   if(still||Math.abs(b-a)<.00035)return b;
+   if(reduce.matches||Math.abs(b-a)<.00015)return b;
    moving=true;return b+(a-b)*Math.exp(-dt/seconds)
   };
-  if(!open)idleAfter=now+1400;
-  if(!atRest&&drift&&!wheelEnd&&!drag)goal=Math.round(goal);
-  const auto=atRest&&drift&&!underPointer&&hover===-1&&!drag&&!still&&!document.hidden&&visible;
+  const auto=visible&&drift&&!underPointer&&hover===-1&&!drag&&!reduce.matches&&!document.hidden;
   if(auto&&now>idleAfter){goal+=.19*dt;origin=goal}
   if(wheelEnd&&now>=wheelEnd){wheelEnd=0;goal=Math.round(goal);choose(goal)}
   if(!drag?.moved){
@@ -186,51 +196,27 @@ const printFan=(()=>{
    if(cursor===goal)coast=0;
   }
   if((drift||wheelEnd)&&pos!==wrap(Math.round(cursor)))choose(Math.round(cursor));
-  // Spread the outer cards a little further apart during a flick.
-  spread=follow(spread,open&&(drag?.moved||wheelEnd||Math.abs(cursor-goal)>.25)?1:0,.145);
-  const compact=height<=453;
-  const arc=(2.60+spread*1.45)*width,step=(compact ? 0.14:.22)-.018*spread;
-  const rise=height*(compact ? 0.145:.092);
-  const heading=ease((progress-.31)/.32),reveal=ease((progress-.57)/.13);
-  title.style.opacity=heading;title.style.translate='0 '+(1-heading)*20+'px';
-  controls.style.opacity=reveal;controls.style.translate='0 '+(1-reveal)*13+'px';
-  if(controls.inert===open)controls.inert=!open;
-  hint.style.opacity=1-ease((progress-.09)/.20);
-  hint.hidden=progress>=.29;
   cards.forEach((c,i)=>{
-   // Distance from the point grabbed determines how late each card follows.
+   // During a flick the grabbed card leads. Cap lag so neighbours cannot swap order.
    const lag=Math.min(5,Math.abs(distance(i,origin)));
-   const delay=lag*.029;
-   c.follow=delay<.003?cursor:follow(limit(c.follow,cursor-1.1,cursor+1.1),cursor,delay);
+   const maxDelay=lag*.2;
+   c.follow=lag<.05?cursor:follow(limit(c.follow,cursor-maxDelay,cursor+maxDelay),cursor,lag*.028);
    const d=distance(i,c.follow),abs=Math.abs(d),s=c.el.style;
-   const opacity=1-ease((abs-5.005)/.99);
-   if(!opacity){if(s.visibility!=='hidden'){s.visibility='hidden';s.pointerEvents='none'}return}
-   // The left edge leaves the stack first. All positions derive from page scroll,
-   // so the same path plays backwards without scheduling new transitions.
-   const t=ease((progress-.105-(d+5)*.014)/.47),back=1-t;
-   const angle=d*step,focus=1-ease(abs);
-   const lift=open&&!drag&&!wheelEnd&&!still&&hover===i;
-   c.lift=follow(c.lift,lift?1:0,.08);
-   const x=c.x*width*back+t*arc*Math.sin(angle);
-   const y=c.y*width*back+t*(arc*(1-Math.cos(angle))-rise)-c.lift*width*.065;
-   const tilt=c.tilt*back+t*angle;
-   const scale=1+.145*Math.max(focus,c.lift);
-   s.visibility='visible';s.opacity=opacity;s.pointerEvents=opacity<.55?'none':'auto';
-   s.zIndex=String(100-Math.round(10*abs)+(lift?70:0));
-   s.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) rotate('+tilt+'rad) scale('+scale+')'
+   if(abs>range){if(s.visibility!=='hidden')s.visibility='hidden';return}
+   const angle=d*angleStep;
+   const x=radius*Math.sin(angle),y=radius*(1-Math.cos(angle));
+   s.visibility='visible';s.zIndex=String(100-Math.round(10*abs));
+   s.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) rotate('+angle+'rad)'
   });
   if(visible&&(moving||auto||wheelEnd))wake();
   lastTime=frame?now:0
- }
- function openFan(){
-  if(progress<.66)window.scrollBy({top:run*.74+track.getBoundingClientRect().top-pin,behavior:reduce.matches?'instant':'smooth'})
  }
  function go(n,source=cursor){
   drift=false;origin=source;coast=0;wheelEnd=0;goal=Math.round(n);choose(goal);wake()
  }
  function rotate(delta){go(Math.round(goal)+delta)}
  function tap(i){
-  if(progress<.66){openFan();return}
+  drift=false;
   if(i===pos&&Math.abs(distance(i,cursor))<.5)tryPrint(products[pos],false);
   else go(cursor+distance(i,cursor),i)
  }
@@ -245,16 +231,15 @@ const printFan=(()=>{
   if(!drag){
    const i=e.target.closest('button')?.dataset.index;
    const next=e.pointerType==='mouse'&&i!==undefined?Number(i):-1;
-   if(next!==hover){hover=next;idleAfter=performance.now()+900;wake()}return
+   if(next!==hover){hover=next;idleAfter=performance.now()+650;wake()}return
   }
-  if(e.pointerId!==drag.id||progress<.66)return;
+  if(e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x;
   if(!drag.moved){
    if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-drag.y))return;
    drag.moved=true;drift=false;coast=wheelEnd=0;origin=drag.index??cursor;
    area.classList.add('moving')
   }
-  const pitch=width*.70;
   const elapsed=Math.max(6,e.timeStamp-drag.time);
   const speed=(drag.last-e.clientX)*1000/(pitch*elapsed);
   drag.v=drag.v*.34+speed*.66;drag.last=e.clientX;drag.time=e.timeStamp;
@@ -267,38 +252,45 @@ const printFan=(()=>{
   const prev=drag;drag=null;area.classList.remove('moving');hover=-1;
   const cancelled=e.type!=='pointerup';
   if(prev.moved){
-   const v=cancelled||reduce.matches||e.timeStamp-prev.time>90?0:prev.v;
-   go(cursor+limit(v*.16,-3.3,3.3),origin);
-   coast=Math.abs(v)>2 ? 0.18:.09
+   const v=cancelled||reduce.matches||e.timeStamp-prev.time>95?0:prev.v;
+   let landing=Math.round(cursor+limit(v*.23,-4,4));
+   // A deliberate short swipe still advances one print on a phone.
+   const displacement=cursor-prev.start;
+   if(!cancelled&&landing===Math.round(prev.start)&&Math.abs(displacement)>.25&&v*displacement>=0)
+    landing+=Math.sign(displacement);
+   go(landing,origin);
+   coast=Math.abs(v)>2 ? .22:.1
   }else if(!cancelled&&prev.index!==null&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<9)tap(prev.index);
   wake()
  }
  area.onpointerup=area.onpointercancel=area.onlostpointercapture=release;
- area.onpointerleave=()=>{hover=-1;idleAfter=performance.now()+900;wake()};
+ area.onpointerleave=()=>{hover=-1;idleAfter=performance.now()+650;wake()};
  area.onclick=e=>{const b=e.target.closest('button');if(!e.detail&&b)tap(+b.dataset.index)};
  area.onkeydown=e=>{
   if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
-  e.preventDefault();openFan();rotate(e.key==='ArrowRight'?1:-1);
+  e.preventDefault();rotate(e.key==='ArrowRight'?1:-1);
   cards[pos].el.focus({preventScroll:true})
  };
- // Keep vertical page scroll available for opening and rewinding the deck.
+ // A horizontal wheel gesture turns the arc without locking vertical page scroll.
  area.addEventListener('wheel',e=>{
   const dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
-  if(progress<.66||drag||e.ctrlKey||!dx||(!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(dx)))return;
+  if(drag||e.ctrlKey||!dx||(!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(dx)))return;
   e.preventDefault();
   if(!wheelEnd)origin=cursor;
-  drift=false;goal+=limit(dx*(e.deltaMode?16:1)/(width*.8),-2,2);
+  drift=false;goal+=limit(dx*(e.deltaMode?16:1)/(pitch*.85),-2,2);
   wheelEnd=performance.now()+135;wake()
  },{passive:false});
  controls.onpointerenter=e=>{if(e.pointerType==='mouse'){underPointer=true;wake()}};
- controls.onpointerleave=()=>{underPointer=false;idleAfter=performance.now()+1000;wake()};
+ controls.onpointerleave=()=>{underPointer=false;idleAfter=performance.now()+650;wake()};
  stage.onfocusin=()=>{drift=false;wake()};
- hint.onclick=openFan;
- window.addEventListener('scroll',readScroll,{passive:true});
- window.addEventListener('resize',measure);
- reduce.addEventListener('change',measure);
+ reduce.addEventListener('change',()=>{go(Math.round(goal))});
  document.addEventListener('visibilitychange',()=>{lastTime=0;wake()});
- new ResizeObserver(measure).observe(track);
+ new ResizeObserver(measure).observe(stage);
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if(visible){idleAfter=performance.now()+450;wake()}
+  else {hover=-1;underPointer=false;lastTime=0}
+ }).observe(stage);
  return {setup,rotate,reset}
 })();
 $('#usePrint').onclick=()=>tryPrint(products[pos],false);$('#pairPrint').onclick=()=>tryPrint(products[pos],true);
